@@ -56,6 +56,22 @@ vaultPki:
   # Cross-cluster reachable; same URL ESO uses to read KV from Vault.
   server: "https://vault.apps.mgmt-forge.engatwork.com"
 
+  # On the cluster Vault runs on, the issuer uses Vault's in-cluster Service
+  # instead of the ingress above. That ingress serves vault/vault-tls, a cert
+  # this issuer renews: going through it meant an expired vault-tls could
+  # never be renewed, which stalled every certificate in the lab after the
+  # lab sat powered off past its expiry. Vault's listener has TLS disabled,
+  # so this is plain http: the same in-cluster hop ingress-nginx already
+  # makes to Vault.
+  vaultCluster: "mgmt-forge"
+  inClusterServer: "http://vault-active.vault.svc:8200"
+
+  # Cluster this release renders for; picks server vs inClusterServer.
+  # Default is for direct/standalone testing on mgmt-forge; the cert-manager
+  # AppSet overrides it per cluster:
+  #   helm.parameters: vaultPki.clusterName: '{{name}}'
+  clusterName: "mgmt-forge"
+
   # PKI sign path bootstrapped at Vault setup. Cert role `platform-ingress`
   # was configured imperatively (vault write pki/roles/platform-ingress ...).
   signPath: "pki/sign/platform-ingress"

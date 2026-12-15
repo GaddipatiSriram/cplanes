@@ -52,6 +52,12 @@ spec:
           parameters:
             - name: vaultPki.kubernetesAuthMount
               value: 'kubernetes-{{name}}'
+            # Lets the chart use Vault's in-cluster address on the cluster
+            # Vault runs on (vaultPki.vaultCluster), so an expired Vault
+            # ingress cert can always be renewed. See the ClusterIssuer
+            # template for the full story.
+            - name: vaultPki.clusterName
+              value: '{{name}}'
       destination:
         server: '{{server}}'
         namespace: cert-manager
