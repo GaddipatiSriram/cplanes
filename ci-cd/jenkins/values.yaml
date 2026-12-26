@@ -16,6 +16,18 @@ jenkins:
     image:
       tag: "2.541.1-jdk17"
 
+    # Hold bouncycastle-api at the newest version the other plugins require.
+    # The init container installs the LATEST version of every dependency on
+    # each pod start (chart default installLatestPlugins: true). On 2026-12-14
+    # that pulled bouncycastle-api 2.30.1.87-312.v7904f076cdfd, which fails to
+    # load on 2.541.1 (NoClassDefFoundError:
+    # org/bouncycastle/jce/provider/BouncyCastleProvider) and takes
+    # instance-identity, mailer, Pipeline and the kubernetes cloud plugin down
+    # with it, so JCasC fails and the controller crash-loops. Revisit when
+    # bumping image.tag to a newer LTS.
+    additionalPlugins:
+      - bouncycastle-api:2.30.1.83-289.v8426fcd19371
+
     serviceType: ClusterIP
 
     ingress:
